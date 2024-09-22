@@ -14,4 +14,8 @@ public class AgnosImpl {
     public static Path configDir() {
         return FMLPaths.CONFIGDIR.get();
     }
+
+    public static Path jarPath() {
+        return FMLLoader.getLoadingModList().getMods().stream().filter(modInfo -> modInfo.getModId().equals("e4mc_minecraft")).findAny().get().getOwningFile().getFile().getFilePath();
+    }
 }
