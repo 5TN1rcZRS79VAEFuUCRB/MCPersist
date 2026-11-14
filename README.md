@@ -74,13 +74,6 @@ on, so a server without a whitelist is open to anyone who has the address. To ke
 set `hostEnabled = false` in `config/mcpersist/mcpersist.toml`. With `requireMod = true`, only players who have
 MCPersist can join; anyone else is turned away with a link to the mod.
 
-## Official server
-
-Want to see MCPersist in action? Join **official.mcpersist.com** (Minecraft 26.3, no mods needed).
-It's a public anarchy server hosted from a home PC through the MCPersist relay, with no port forwarding.
-No rules and no staff: anticheat and anti-xray run automatically, and the map wipes on the first Thursday
-of every month.
-
 ## Running costs
 
 The relays that carry worlds, voice chat and peer-to-peer connections cost about $11 a month: a server
