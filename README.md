@@ -13,12 +13,6 @@ as a headless server in the background on your machine, and it keeps the same ad
 
 > **Status: alpha.** Built for Minecraft 26.4.1. Expect rough edges.
 
-> **AI disclosure.** MCPersist is written with heavy use of AI (Claude, which shows up in the contributors
-> list). I decide what it does and test it in-game with friends, but most of the code and text is
-> AI-written. Back up your worlds. If you'd rather not use AI-assisted software, that's fair:
-> [e4mc](https://github.com/vgskye/e4mc-minecraft-architectury), which this is forked from and which doesn't
-> accept AI contributions, is a good choice when you don't need the world to keep running.
-
 <p align="center">
   <a href="https://www.youtube.com/watch?v=hEOFd0jpw-4">
     <img src="https://img.youtube.com/vi/hEOFd0jpw-4/maxresdefault.jpg" alt="Watch the MCPersist walkthrough on YouTube" width="640">
@@ -53,8 +47,9 @@ MCPersist v1, the Windows app, is discontinued and its relay is shut down. Its c
   - NeoForge
   - Forge
 
-Download the jar for your loader from [GitHub Releases](../../releases). (The Modrinth listing is still in review.) A world's background server runs the same loader and mods as the
-game that hands it off, run from the game's own installation: MCPersist downloads nothing.
+Download the jar for your loader from [GitHub Releases](../../releases). A world's
+background server runs the same loader and mods as the game that hands it off, run from the game's own
+installation: MCPersist downloads nothing.
 
 MCPersist can't be installed alongside e4mc.
 
@@ -98,12 +93,7 @@ from) and runs them with the mod; pass a NeoForge or Forge jar to test that load
 ## Releasing
 
 Push a tag named after the version, e.g. `git tag v2.0.0-alpha.2 && git push origin v2.0.0-alpha.2`. The
-release workflow builds the three jars with that version, attaches them to a GitHub Release, and publishes
-one Modrinth version per loader (numbered `<version>+<loader>`).
-
-The Modrinth step runs once the repository has a `MODRINTH_TOKEN` secret (a Modrinth personal access token
-with the "Create versions" scope) and a `MODRINTH_PROJECT_ID` variable (the project's ID from its Modrinth
-settings). Until then it's skipped.
+release workflow builds the three jars with that version and attaches them to a GitHub Release.
 
 ## Credits and license
 

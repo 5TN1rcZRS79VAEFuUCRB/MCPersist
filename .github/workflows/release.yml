@@ -7,8 +7,6 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    env:
-      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -20,40 +18,11 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           echo "VERSION=$version" >> "$GITHUB_ENV"
-          case "$version" in *alpha*) type=alpha ;; *beta*|*rc*) type=beta ;; *) type=release ;; esac
-          echo "TYPE=$type" >> "$GITHUB_ENV"
-          echo "MINECRAFT=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)" >> "$GITHUB_ENV"
           sh ./gradlew build -Pmod_version="$version"
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Not marked pre-release, so the newest v2 build is "Latest" rather than v1's last release.
-          # Modrinth still labels it alpha or beta from the version.
           gh release create "$GITHUB_REF_NAME" */build/libs/mcpersist-{fabric,neoforge,forge}-"$VERSION".jar \
             --title "MCPersist $VERSION" --generate-notes --latest
-      # Needs the MODRINTH_TOKEN secret and MODRINTH_PROJECT_ID variable; skipped until they exist.
-      - name: Modrinth
-        if: env.MODRINTH_TOKEN != '' && vars.MODRINTH_PROJECT_ID != ''
-        env:
-          PROJECT: ${{ vars.MODRINTH_PROJECT_ID }}
-        run: |
-          # One Modrinth version per loader, each with its own jar. Only Fabric's needs another mod.
-          # The environment: works on a host's game or a dedicated server alone; players who also
-          # have it connect peer-to-peer. (Not a comment inside the jq program: its quote is the
-          # shell's, and an apostrophe there ends it.)
-          for loader in fabric neoforge forge; do
-            deps='[]'
-            [ "$loader" = fabric ] && deps='[{"project_id": "P7dR8mSH", "dependency_type": "required"}]'
-            jq -n --arg project "$PROJECT" --arg version "$VERSION" --arg type "$TYPE" --arg mc "$MINECRAFT" \
-                --arg loader "$loader" --argjson deps "$deps" '{
-              project_id: $project, name: "MCPersist \($version) (\($loader))", version_number: "\($version)+\($loader)",
-              version_type: $type, changelog: "https://github.com/5TN1rcZRS79VAEFuUCRB/MCPersist/releases/tag/v\($version)",
-              game_versions: [$mc], loaders: [$loader], featured: true, file_parts: ["file"],
-              environment: "client_or_server_prefers_both",
-              dependencies: $deps
-            }' > data.json
-            curl --fail-with-body -sS https://api.modrinth.com/v2/version \
-              -H "Authorization: $MODRINTH_TOKEN" -H "User-Agent: MCPersist release workflow" \
-              -F "data=<data.json;type=application/json" -F "file=@$loader/build/libs/mcpersist-$loader-$VERSION.jar"
-          done
