@@ -16,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
@@ -59,7 +60,7 @@ public abstract class IntegratedServerMixin {
                 MCPersist.LOGGER.info("Moving {} to the background server at {}", player.nameAndId().name(), domain);
                 if (domain != null) {
                     CompletableFuture<Void> written = new CompletableFuture<>();
-                    player.connection.send(new ClientboundTransferPacket(domain, 25565), f -> written.complete(null));
+                    player.connection.send(new ClientboundTransferPacket(domain, 25565, Map.of()), f -> written.complete(null));
                     transfers.add(written);
                 } else {
                     player.connection.disconnect(Component.translatable("text.mcpersist.movingToBackground"));

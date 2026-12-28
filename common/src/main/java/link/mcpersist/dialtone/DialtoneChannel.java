@@ -34,7 +34,7 @@ public class DialtoneChannel extends AbstractChannel {
         endpoint = parent.endpoint;
     }
 
-    /** Keying material both ends of the connection derive alike, standing in for the server hash. */
+    /** Keying material both ends of the connection derive alike; DialtoneAuth mixes it into the login. */
     public byte[] authDigest() {
         return connection.exportKeyingMaterial("EXPERIMENTAL mojang authentication".getBytes(StandardCharsets.UTF_8), new byte[0], 20);
     }

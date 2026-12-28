@@ -31,7 +31,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-MINECRAFT_VERSION = "26.3"
+MINECRAFT_VERSION = "26.4.1"
+PROTOCOL_VERSION = 779
 FABRIC_META = "https://meta.fabricmc.net/v2/versions"
 # The installer-based loaders: where they publish, and their versions for this Minecraft.
 INSTALLERS = {
@@ -436,8 +437,8 @@ def test_relayed_leave(cache, relay_bin):
             server.wait_for(f"Relay announcement: {announcement}", timeout=15)
             host = domain.encode()
             with socket.create_connection(("127.0.0.1", mc_port), timeout=15) as player:
-                # Handshake for 26.3 (protocol 777), then Login Start as an offline-mode player.
-                player.sendall(packet(0, varint(777) + varint(len(host)) + host + struct.pack(">H", 25565) + varint(2)))
+                # Handshake, then Login Start as an offline-mode player.
+                player.sendall(packet(0, varint(PROTOCOL_VERSION) + varint(len(host)) + host + struct.pack(">H", 25565) + varint(2)))
                 player.sendall(packet(0, varint(6) + b"Leaver" + uuid.uuid4().bytes))
                 if not player.recv(4096):
                     fail("the server never answered a login through the relay", server)
@@ -479,7 +480,7 @@ def test_relayed_pings(cache, relay_bin):
                     player.bind((f"127.1.{n // 250}.{n % 250 + 1}", 0))
                     try:
                         player.connect(("127.0.0.1", mc_port))
-                        player.sendall(packet(0, varint(777) + varint(len(host)) + host + struct.pack(">H", 25565) + varint(1)))
+                        player.sendall(packet(0, varint(PROTOCOL_VERSION) + varint(len(host)) + host + struct.pack(">H", 25565) + varint(1)))
                         player.sendall(packet(0, b""))
                         _, status = read_packet(player)
                         player.sendall(packet(1, struct.pack(">Q", n)))
@@ -526,7 +527,7 @@ def login_answering(port, name, has_mod, host="127.0.0.1"):
     """Logs in, answers MCPersist's login query as a client with or without the mod, and
     returns the ID and body of the server's next packet."""
     with socket.create_connection(("127.0.0.1", port), timeout=30) as player:
-        player.sendall(packet(0, varint(777) + varint(len(host)) + host.encode() + struct.pack(">H", port) + varint(2)))
+        player.sendall(packet(0, varint(PROTOCOL_VERSION) + varint(len(host)) + host.encode() + struct.pack(">H", port) + varint(2)))
         player.sendall(packet(0, varint(len(name)) + name.encode() + uuid.uuid4().bytes))
         packet_id, body = read_packet(player)
         # Fabric API turns compression on before its login queries; vanilla, after.

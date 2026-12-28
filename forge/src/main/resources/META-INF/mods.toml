@@ -17,6 +17,6 @@ e4mc, but your world keeps running after you leave. Based on e4mc by skyevg.
 [[dependencies.mcpersist]]
 modId = "minecraft"
 mandatory = true
-versionRange = "[26.3,)"
+versionRange = "[26.4.1,)"
 ordering = "NONE"
 side = "BOTH"

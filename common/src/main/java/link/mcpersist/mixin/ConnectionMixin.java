@@ -12,7 +12,6 @@ import link.mcpersist.dialtone.DialtoneAmbientSession;
 import link.mcpersist.dialtone.DialtoneChannel;
 import net.minecraft.network.Connection;
 import net.minecraft.server.network.EventLoopGroupHolder;
-import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -98,8 +97,9 @@ public abstract class ConnectionMixin implements DialtoneConnectionExtensions {
         }
     }
 
-    @Inject(method = "setEncryptionKey", at = @At(value = "FIELD", target = "Lnet/minecraft/network/Connection;channel:Lio/netty/channel/Channel;", opcode = Opcodes.GETFIELD, ordinal = 0), cancellable = true)
-    private void killDoubleEncryption(Cipher cipher, Cipher cipher2, CallbackInfo ci) {
+    /** Dialtone connections are encrypted already; DialtoneAuth ties the login to that encryption. */
+    @Inject(method = {"setInboundEncryptionKey", "setOutboundEncryptionKey"}, at = @At("HEAD"), cancellable = true)
+    private void killDoubleEncryption(Cipher cipher, CallbackInfo ci) {
         if (channel instanceof DialtoneChannel) {
             ci.cancel();
         }

@@ -1,24 +1,19 @@
 package link.mcpersist.mixin;
 
-import link.mcpersist.DialtoneConnectionExtensions;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import link.mcpersist.ModCheck;
+import link.mcpersist.dialtone.DialtoneAuth;
 import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.login.ClientboundCustomQueryPacket;
-import net.minecraft.network.protocol.login.ClientboundHelloPacket;
 import net.minecraft.network.protocol.login.ServerboundCustomQueryAnswerPacket;
-import net.minecraft.util.Crypt;
-import net.minecraft.util.CryptException;
+import net.minecraft.util.crypto.SessionKeys;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import javax.crypto.SecretKey;
-import java.security.PublicKey;
 
 @Mixin(ClientHandshakePacketListenerImpl.class)
 public class ClientHandshakePacketListenerImplMixin {
@@ -33,19 +28,8 @@ public class ClientHandshakePacketListenerImplMixin {
         }
     }
 
-    @Redirect(method = "handleHello", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/login/ClientboundHelloPacket;getPublicKey()Ljava/security/PublicKey;"))
-    private PublicKey publicKey(ClientboundHelloPacket instance) throws CryptException {
-        if (((DialtoneConnectionExtensions) connection).mcpersist$isDialtone()) {
-            return null;
-        }
-        return instance.getPublicKey();
-    }
-
-    @Redirect(method = "handleHello", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Crypt;digestData(Ljava/lang/String;Ljava/security/PublicKey;Ljavax/crypto/SecretKey;)[B"))
-    private byte[] digestData(String string, PublicKey publicKey, SecretKey secretKey) throws CryptException {
-        if (((DialtoneConnectionExtensions) connection).mcpersist$isDialtone()) {
-            return ((DialtoneConnectionExtensions) connection).mcpersist$authDigest();
-        }
-        return Crypt.digestData(string, publicKey, secretKey);
+    @ModifyExpressionValue(method = "handleKey", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/crypto/SessionKeyExchange;createSessionKeys(Lnet/minecraft/util/crypto/PublicPeerInfo;)Lnet/minecraft/util/crypto/SessionKeys;"))
+    private SessionKeys mcpersist$bindAuthToDialtone(SessionKeys keys) {
+        return DialtoneAuth.bind(keys, connection);
     }
 }

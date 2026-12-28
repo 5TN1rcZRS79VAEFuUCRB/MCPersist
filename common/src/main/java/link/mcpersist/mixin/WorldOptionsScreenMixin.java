@@ -4,6 +4,7 @@ import link.mcpersist.BackgroundServers;
 import link.mcpersist.MCPersist;
 import link.mcpersist.WorldPersistence;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractCycleButton;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.LinearLayout;
@@ -53,7 +54,7 @@ public abstract class WorldOptionsScreenMixin {
     }
 
     @Unique
-    private static void mcpersist$setPersistent(CycleButton<Boolean> button, Path worldDir, boolean value) {
+    private static void mcpersist$setPersistent(AbstractCycleButton<Boolean> button, Path worldDir, boolean value) {
         try {
             WorldPersistence.setPersistent(worldDir, value);
             if (!value) {

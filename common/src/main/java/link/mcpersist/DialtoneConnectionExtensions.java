@@ -1,7 +1,7 @@
 package link.mcpersist;
 
 public interface DialtoneConnectionExtensions {
-    /** What both ends sign in for Mojang authentication instead of the server hash; see DialtoneChannel. */
+    /** Keying material both ends of a Dialtone connection share, and nobody else does; see DialtoneAuth. */
     byte[] mcpersist$authDigest();
 
     /** Whether this is a Dialtone connection; a joining player's reports the dialed address. */

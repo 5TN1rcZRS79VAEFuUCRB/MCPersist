@@ -1,12 +1,12 @@
 package link.mcpersist;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.netty.util.internal.PlatformDependent;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.commands.*;
+import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -72,20 +72,9 @@ public class MCPersist {
         }
         dispatcher.register(
                 Commands.literal("mcpersist")
-                        .requires(src -> {
-                            if (src.getServer() == null) {
-                                return false;
-                            }
-                            if (src.getServer().isDedicatedServer()) {
-                                return src.permissions().hasPermission(Permissions.COMMANDS_OWNER);
-                            } else {
-                                try {
-                                    return src.getServer().isSingleplayerOwner(src.getPlayerOrException().nameAndId());
-                                } catch (CommandSyntaxException e) {
-                                    return false;
-                                }
-                            }
-                        })
+                        // A game's own server is a world someone opened, so it has an owner.
+                        .requires(Commands.hasPermission(new PermissionCheck.Require(
+                                Agnos.isClient() ? WorldOwner.PERMISSION : Permissions.COMMANDS_OWNER)))
                         .then(Commands.literal("stop").executes(ctx -> {
                             if ((session != null) && !session.stopRequested()) {
                                 session.stop();

@@ -11,7 +11,7 @@ e4mc, it puts your LAN world on the internet at an address your friends can join
 It also lets you mark a world as persistent. When you leave that world, or close the game, it keeps running
 as a headless server in the background on your machine, and it keeps the same address every time.
 
-> **Status: alpha.** Built for Minecraft 26.3. Expect rough edges.
+> **Status: alpha.** Built for Minecraft 26.4.1. Expect rough edges.
 
 > **AI disclosure.** MCPersist is written with heavy use of AI (Claude, which shows up in the contributors
 > list). I decide what it does and test it in-game with friends, but most of the code and text is
@@ -48,7 +48,7 @@ MCPersist v1, the Windows app, is discontinued and its relay is shut down. Its c
 
 ## Requirements
 
-- Minecraft 26.3, with one of:
+- Minecraft 26.4.1, with one of:
   - Fabric, plus Fabric API
   - NeoForge
   - Forge
@@ -84,7 +84,7 @@ donations help keep it that way:
 
 ## Building
 
-Needs JDK 25. The shared code in `common/` is compiled directly against Minecraft 26.3 (unobfuscated) by
+Needs JDK 25. The shared code in `common/` is compiled directly against Minecraft 26.4.1 (unobfuscated) by
 each loader's project: Fabric Loom, ModDevGradle and ForgeGradle.
 
 ```

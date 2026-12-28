@@ -20,7 +20,7 @@ config = "mcpersist.mixins.json"
 [[dependencies.mcpersist]]
 modId = "minecraft"
 type = "required"
-versionRange = "[26.3,)"
+versionRange = "[26.4.1,)"
 side = "BOTH"
 
 [[dependencies.mcpersist]]

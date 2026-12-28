@@ -27,7 +27,7 @@ Your friends join by adding the address as a server in Multiplayer. If they inst
 
 ## Good to know
 
-- **Alpha:** built for **Minecraft 26.3** on **Fabric** (with Fabric API), **NeoForge** or **Forge**. Back up your worlds.
+- **Alpha:** built for **Minecraft 26.4.1** on **Fabric** (with Fabric API), **NeoForge** or **Forge**. Back up your worlds.
 - **Only the host needs the mod.** Players can join with an unmodded game.
 - **Works on dedicated servers too.** Put the mod in the server's mods folder and the server gets a permanent address, written to its log. The server's own whitelist setting decides who can join.
 - **Simple Voice Chat works** through the relay, with no extra ports to open.

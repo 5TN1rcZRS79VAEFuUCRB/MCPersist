@@ -11,7 +11,7 @@
     "ServerLoginPacketListenerImplMixin",
     "PlayerListModTipMixin",
     "ServerboundCustomQueryAnswerPacketMixin",
-    "ServerboundKeyPacketMixin"
+    "ServerPlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

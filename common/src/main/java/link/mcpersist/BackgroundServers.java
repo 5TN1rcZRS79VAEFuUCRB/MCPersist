@@ -59,7 +59,7 @@ public final class BackgroundServers {
             minecraft.execute(() -> {
                 if (up) {
                     joined = server;
-                    ConnectScreen.startConnecting(parent, minecraft, new ServerAddress("127.0.0.1", port), server, false, null);
+                    ConnectScreen.startConnecting(parent, minecraft, ServerAddress.parseString(server.ip), server, false, null);
                 } else {
                     minecraft.gui.setScreen(new AlertScreen(() -> minecraft.gui.setScreen(parent),
                             Component.translatable("selectWorld.mcpersist.backgroundNotStarting"),
