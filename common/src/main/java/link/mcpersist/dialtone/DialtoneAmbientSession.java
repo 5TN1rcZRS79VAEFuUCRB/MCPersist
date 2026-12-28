@@ -2,6 +2,7 @@ package link.mcpersist.dialtone;
 
 import io.netty.channel.DefaultEventLoopGroup;
 import io.netty.channel.EventLoopGroup;
+import io.netty.util.concurrent.DefaultThreadFactory;
 import link.mcpersist.MCPersist;
 import link.mcpersist.QuiclimeSession;
 import link.e4mc.iroh.Endpoint;
@@ -12,7 +13,8 @@ import java.nio.charset.StandardCharsets;
 public class DialtoneAmbientSession {
     public static final DialtoneAmbientSession INSTANCE = new DialtoneAmbientSession();
 
-    public EventLoopGroup group = new DefaultEventLoopGroup();
+    // Daemon threads: others would keep the game from closing once a player has joined someone.
+    public EventLoopGroup group = new DefaultEventLoopGroup(new DefaultThreadFactory("Dialtone", true));
     Endpoint endpoint;
     Thread dispatcher;
 
