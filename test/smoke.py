@@ -16,6 +16,7 @@ import faulthandler
 import json
 import os
 import queue
+import random
 import re
 import shutil
 import socket
@@ -65,9 +66,15 @@ def download(url, dest):
 
 
 def free_port():
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        return probe.getsockname()[1]
+    """Below the range systems give outgoing connections, so nothing takes it before it's used."""
+    while True:
+        port = random.randrange(20000, 32000)
+        with socket.socket() as probe:
+            try:
+                probe.bind(("127.0.0.1", port))
+                return port
+            except OSError:
+                pass
 
 
 GSON_JAR = "https://repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/gson-2.11.0.jar"
@@ -524,6 +531,19 @@ def read_packet(sock, compressed=False):
 
 
 def login_answering(port, name, has_mod, host="127.0.0.1"):
+    """try_login_answering, again for as long as the server drops logins: it does until its first
+    tick, which on a slow machine can be a while after it says it's done starting."""
+    deadline = time.time() + 30
+    while True:
+        try:
+            return try_login_answering(port, name, has_mod, host)
+        except (EOFError, ConnectionError):
+            if time.time() > deadline:
+                raise
+            time.sleep(1)
+
+
+def try_login_answering(port, name, has_mod, host):
     """Logs in, answers MCPersist's login query as a client with or without the mod, and
     returns the ID and body of the server's next packet."""
     with socket.create_connection(("127.0.0.1", port), timeout=30) as player:
@@ -555,7 +575,6 @@ def test_require_mod(cache):
             f.write("white-list=false\n")
         server = Server(root)
         server.wait_for("Done (", timeout=300)
-        time.sleep(2)  # The server drops logins until its first tick.
         packet_id, body = login_answering(port, "Unmodded", has_mod=False)
         if packet_id != 0x00 or b"requires the MCPersist mod" not in body:
             fail(f"a player without the mod wasn't turned away: packet {packet_id:#x} {body[:200]!r}", server)
@@ -584,7 +603,6 @@ def test_relayed_without_mod(cache, relay_bin):
             domain = server.wait_for("Domain assigned: ", timeout=300).split("Domain assigned: ", 1)[1].strip()
             if not any("Done (" in logged for logged in server.log):
                 server.wait_for("Done (", timeout=300)
-            time.sleep(2)  # The server drops logins until its first tick.
             packet_id, body = login_answering(mc_port, "Relayed", has_mod=False, host=domain)
             if packet_id not in (0x02, 0x03):
                 fail(f"a player without the mod was refused through the relay: packet {packet_id:#x} {body[:200]!r}", server)
