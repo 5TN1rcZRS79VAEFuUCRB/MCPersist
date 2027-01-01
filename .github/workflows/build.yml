@@ -49,7 +49,9 @@ jobs:
       matrix:
         loader: [fabric, neoforge, forge]
         os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ github.event_name == 'push' && matrix.os == 'ubuntu-latest' && 'mcpersist-arch' || matrix.os }}
+    # Pushes run the Linux tests on arch-server and the Mac ones on a Mac mini, which both turn
+    # pull requests away like above. Windows is always GitHub's.
+    runs-on: ${{ github.event_name == 'push' && fromJSON('{"ubuntu-latest":"mcpersist-arch","macos-latest":"mcpersist-mac"}')[matrix.os] || matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -61,7 +63,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-      # arch-server has its own Python, and there's no build of this action's for Arch.
+      # Our own machines have their own Python, and there's no build of this action's for Arch.
       - if: runner.environment == 'github-hosted'
         uses: actions/setup-python@v5
         with:
